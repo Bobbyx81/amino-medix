@@ -324,8 +324,9 @@
         <button type="button" data-day="6">Sat</button>
         <button type="button" data-day="0">Sun</button>
       </div>
-      <label for="scheduleWeeks">How many weeks to fill</label>
-      <input id="scheduleWeeks" type="number" min="1" max="12" value="4" />
+      <label for="scheduleWeeks">How many weeks to run</label>
+      <input id="scheduleWeeks" type="number" min="1" value="12" />
+      <p class="note" id="endPreview">Set the start date and how many weeks to run. The end date is marked on the calendar.</p>
       <p class="note">A repeat schedule saves the dates from the start date forward, and remembers that routine for the peptide name.</p>
       <p class="note" style="margin-top:10px"><strong>On an iPhone:</strong> save the next dose time, tap Download next-dose calendar file, then open that file and add it to Calendar. Calendar can alert you. A downloaded page cannot turn on its own notifications on an iPhone, and this does not need the App Store.</p>
       <p class="note">Spoken reminders work only while this page is open. Tap Turn on spoken reminders once so the phone allows speech. Speak next reminder reads the next saved reminder out loud.</p>
@@ -509,7 +510,10 @@
       }).join("");
       const extra = mine.length > limit ? '<span class="note">+' + (mine.length - limit) + " more</span>" : "";
       const note = notes[date] ? '<span class="note">Note</span>' : "";
-      return shown + extra + note;
+      const ends = runs.filter(function (r) { return r.end === date; }).map(function (r) {
+        return '<span class="chip" style="background:#f4d27a;color:#1b2421">End · ' + escapeHtml(r.peptide) + "</span>";
+      }).join("");
+      return shown + extra + note + ends;
     }
 
     function selectDate(date) {
@@ -637,8 +641,24 @@
     }
 
     const ROUTINE_KEY = "amino-medix-routines-v1";
+    const RUN_KEY = "amino-medix-runs-v1";
     let routines = load(ROUTINE_KEY, {});
+    let runs = load(RUN_KEY, []);
     let customDays = [];
+
+    function endDateFor(start, weeks) {
+      return addDays(start, Math.max(1, weeks) * 7 - 1);
+    }
+    function updateEndPreview() {
+      const start = document.getElementById("entryDate").value;
+      const weeks = Number(document.getElementById("scheduleWeeks").value) || 12;
+      const box = document.getElementById("endPreview");
+      if (!start) {
+        box.textContent = "Set the start date and how many weeks to run. The end date is marked on the calendar.";
+        return;
+      }
+      box.textContent = "This run starts " + start + " and ends " + endDateFor(start, weeks) + ".";
+    }
 
     function addDays(dateStr, days) {
       const d = parseDate(dateStr);
@@ -722,12 +742,17 @@
         routines[peptide.toLowerCase()] = { schedule: schedule, weeks: weeks, days: customDays.slice() };
         localStorage.setItem(ROUTINE_KEY, JSON.stringify(routines));
       }
+      const end = endDateFor(date, weeks);
+      runs = runs.filter(function (r) { return !(r.peptide.toLowerCase() === peptide.toLowerCase() && r.start === date); });
+      runs.push({ peptide: peptide, start: date, end: end, weeks: weeks });
+      localStorage.setItem(RUN_KEY, JSON.stringify(runs));
       saveAll();
       selected = date;
       weekStart = startOfWeek(parseDate(date));
       const parts = date.split("-").map(Number);
       view = new Date(parts[0], parts[1] - 1, 1);
-      document.getElementById("status").textContent = "Saved " + dates.length + (dates.length === 1 ? " date" : " dates") + " for " + peptide + ".";
+      document.getElementById("status").textContent = "Saved " + dates.length + (dates.length === 1 ? " date" : " dates") + " for " + peptide + ". This run ends " + end + ".";
+      updateEndPreview();
       renderAll();
     });
 
@@ -894,6 +919,9 @@
       if (changed) saveAll();
     }
 
+    document.getElementById("entryDate").addEventListener("change", updateEndPreview);
+    document.getElementById("scheduleWeeks").addEventListener("input", updateEndPreview);
+    updateEndPreview();
     calc();
     renderAll();
     checkDue();
