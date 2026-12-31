@@ -99,7 +99,24 @@
       width: 100%;
       color: var(--ink);
     }
-    .week button.next-due { border-color: #7ad4ff; box-shadow: 0 0 0 2px #2eb6ff, 0 0 16px var(--glow); }
+    .week button.next-due, .day.next-due {
+      border-color: #b9ecff;
+      border-radius: 22px;
+      background: radial-gradient(circle at 30% 25%, #7ad4ff, #1468b0 62%, #0a3d6e);
+      box-shadow: 0 0 0 3px rgba(185,236,255,0.55), 0 0 22px rgba(46,182,255,0.85), inset 0 2px 8px rgba(255,255,255,0.35);
+      position: relative;
+    }
+    .week button.next-due::after, .day.next-due::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #7ad4ff 55%, #2eb6ff);
+      box-shadow: 0 0 8px #7ad4ff;
+    }
     .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .dow { text-align: center; font-size: 0.72rem; color: var(--blue); padding: 4px 0; letter-spacing: 0.04em; font-weight: 800; }
     .day { min-height: 76px; }
@@ -478,7 +495,7 @@
         const date = y + "-" + pad(m + 1) + "-" + pad(day);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "day" + (date === todayStr() ? " today" : "") + (date === selected ? " selected" : "");
+        btn.className = "day" + (date === todayStr() ? " today" : "") + (date === selected ? " selected" : "") + (nextDueDates()[date] ? " next-due" : "");
         btn.innerHTML = '<div class="num">' + day + "</div>" + chips(date, 3);
         btn.addEventListener("click", function () { selectDate(date); });
         days.appendChild(btn);
