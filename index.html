@@ -763,6 +763,18 @@
       const off = Number(document.getElementById("weeksOff").value) || 0;
       const restart = off > 0 ? addDays(end, off * 7) : "";
       runs.push({ peptide: peptide, start: date, end: end, weeks: weeks, off: off, restart: restart, schedule: schedule });
+      if (restart) {
+        const nextDates = scheduledDates(restart, schedule, weeks, customDays);
+        nextDates.forEach(function (day, index) {
+          const following = nextDates[index + 1];
+          let next = "";
+          if (following && time) next = following + "T" + time;
+          const exists = entries.some(function (e) { return e.date === day && e.peptide.toLowerCase() === peptide.toLowerCase(); });
+          if (!exists) entries.push({ id: String(Date.now()) + "b" + Math.random().toString(16).slice(2) + index, date: day, peptide: peptide, dose: dose, next: next, notified: false });
+        });
+        const nextEnd = endDateFor(restart, weeks);
+        runs.push({ peptide: peptide, start: restart, end: nextEnd, weeks: weeks, off: 0, restart: "", schedule: schedule });
+      }
       localStorage.setItem(RUN_KEY, JSON.stringify(runs));
       saveAll();
       selected = date;
