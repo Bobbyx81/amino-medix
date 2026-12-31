@@ -100,22 +100,37 @@
       color: var(--ink);
     }
     .week button.next-due, .day.next-due {
-      border-color: #b9ecff;
+      border: 2px solid #d8fbff;
       border-radius: 22px;
-      background: radial-gradient(circle at 30% 25%, #7ad4ff, #1468b0 62%, #0a3d6e);
-      box-shadow: 0 0 0 3px rgba(185,236,255,0.55), 0 0 22px rgba(46,182,255,0.85), inset 0 2px 8px rgba(255,255,255,0.35);
+      background: radial-gradient(circle at 30% 22%, #e8feff, #3ad4ff 38%, #0878d8 78%, #04345f);
+      box-shadow:
+        0 0 0 2px #7af0ff,
+        0 0 10px #5cefff,
+        0 0 24px #1ec8ff,
+        0 0 42px rgba(0, 180, 255, 0.85),
+        inset 0 0 14px rgba(220, 255, 255, 0.55);
       position: relative;
+      animation: neonPulse 1.8s ease-in-out infinite;
+    }
+    .week button.next-due .num, .day.next-due .num {
+      color: #041820;
+      text-shadow: 0 0 8px #e8feff, 0 0 16px #7af0ff;
+      font-weight: 800;
     }
     .week button.next-due::after, .day.next-due::after {
       content: "";
       position: absolute;
       top: 6px;
       right: 6px;
-      width: 12px;
-      height: 12px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffffff, #7ad4ff 55%, #2eb6ff);
-      box-shadow: 0 0 8px #7ad4ff;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #b8fbff 45%, #00e5ff);
+      box-shadow: 0 0 6px #ffffff, 0 0 14px #00e5ff, 0 0 22px #00b7ff;
+    }
+    @keyframes neonPulse {
+      0%, 100% { box-shadow: 0 0 0 2px #7af0ff, 0 0 10px #5cefff, 0 0 22px #1ec8ff, 0 0 36px rgba(0,180,255,0.7), inset 0 0 12px rgba(220,255,255,0.45); }
+      50% { box-shadow: 0 0 0 3px #e8feff, 0 0 16px #9ff7ff, 0 0 32px #2ad4ff, 0 0 54px rgba(0,210,255,0.95), inset 0 0 18px rgba(255,255,255,0.7); }
     }
     .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .dow { text-align: center; font-size: 0.72rem; color: var(--blue); padding: 4px 0; letter-spacing: 0.04em; font-weight: 800; }
