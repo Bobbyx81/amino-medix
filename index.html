@@ -301,9 +301,12 @@
       <label for="entryNext">Next dose reminder</label>
       <input id="entryNext" type="datetime-local" />
       <p class="note" style="margin-top:10px"><strong>On an iPhone:</strong> save the next dose time, tap Download next-dose calendar file, then open that file and add it to Calendar. Calendar can alert you. A downloaded page cannot turn on its own notifications on an iPhone, and this does not need the App Store.</p>
+      <p class="note">Spoken reminders work only while this page is open. Tap Turn on spoken reminders once so the phone allows speech. Speak next reminder reads the next saved reminder out loud.</p>
       <div class="row" style="margin-top:12px">
         <button type="button" class="primary" id="addEntry">Add entry</button>
         <button type="button" id="notifyBtn">Allow notifications while this page is open</button>
+        <button type="button" id="speakBtn">Speak next reminder</button>
+        <button type="button" id="speakOnBtn">Turn on spoken reminders</button>
         <button type="button" id="icsBtn">Download next-dose calendar file</button>
         <button type="button" id="summaryBtn">Download summary</button>
       </div>
@@ -723,15 +726,56 @@
       document.getElementById("status").textContent = "Summary downloaded. You can share that file.";
     });
 
+
+    let spokenOn = localStorage.getItem("amino-medix-speak") === "yes";
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("status").textContent = "This browser cannot speak reminders.";
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function reminderPhrase(e) {
+      return "Next dose: " + e.peptide + (e.dose ? ". Recorded dose: " + e.dose : "") + ".";
+    }
+
+    function nextReminder() {
+      return entries.filter(function (e) { return e.next; }).sort(function (a, b) { return a.next.localeCompare(b.next); })[0] || null;
+    }
+
+    document.getElementById("speakBtn").addEventListener("click", function () {
+      const next = nextReminder();
+      if (!next) {
+        document.getElementById("status").textContent = "Add a next dose time on an entry first.";
+        return;
+      }
+      speakText(reminderPhrase(next));
+      document.getElementById("status").textContent = "Speaking the next reminder.";
+    });
+
+    document.getElementById("speakOnBtn").addEventListener("click", function () {
+      spokenOn = true;
+      localStorage.setItem("amino-medix-speak", "yes");
+      speakText("Spoken reminders are on while Amino Medix stays open.");
+      document.getElementById("status").textContent = "Spoken reminders are on while this page stays open.";
+    });
+
     function checkDue() {
-      if (!("Notification" in window) || Notification.permission !== "granted") return;
       const now = new Date();
       let changed = false;
       entries.forEach(function (e) {
         if (!e.next || e.notified) return;
         const due = new Date(e.next);
         if (due <= now) {
-          new Notification("Next dose: " + e.peptide, { body: e.dose ? "Recorded dose: " + e.dose : "Amino Medix reminder" });
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("Next dose: " + e.peptide, { body: e.dose ? "Recorded dose: " + e.dose : "Amino Medix reminder" });
+          }
+          if (spokenOn) speakText(reminderPhrase(e));
           e.notified = true;
           changed = true;
         }
