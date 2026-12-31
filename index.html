@@ -954,9 +954,39 @@ svg.cal-icon{width:21px;height:21px;margin:0;flex:none;}
 
 .f10-builder .f10-categories button{overflow-wrap:normal;word-break:normal;hyphens:none;font-size:10px;padding:3px 1px;}
 
-</style><style>.v15-home-more-list{margin:8px 0 0}.schedule-photo-option [data-action=scanLibrary]{display:block;margin:8px 0 0;min-height:44px}</style></head>
+</style><style>.v15-home-more-list{margin:8px 0 0}.schedule-photo-option [data-action=scanLibrary]{display:block;margin:8px 0 0;min-height:44px}</style>
+<style id="v16-style">
+#v9Tabs{grid-template-columns:repeat(4,minmax(0,1fr));}
+#v9Tabs .v9-tab{font-size:12px;letter-spacing:0;}
+body.v16-quiet-home #v9Top,
+body.v16-quiet-home #header,
+body.v16-quiet-home .preview-banner{display:none!important;}
+body.v16-quiet-home #screen{display:flex;flex:1;flex-direction:column;justify-content:center;}
+.v9-home.v16-home{width:100%;padding:12px 0 24px;}
+.v16-home .v9-greeting{display:block;margin:0 0 22px;}
+.v16-home .v9-greeting h2{font-size:38px;line-height:1.15;margin:0;overflow-wrap:anywhere;}
+.v9-home.v16-home .dashboard-today{margin:0;padding:22px 20px;border-radius:18px;}
+.v9-home.v16-home .dashboard-message{margin:0;font-size:20px;line-height:1.35;}
+.v16-home .dashboard-list{margin:16px 0 0;}
+#v16Backdrop{position:fixed;inset:0;bottom:calc(var(--v9-tabs-height) + env(safe-area-inset-bottom));z-index:90;background:rgba(2,5,10,.68);}
+#v16Menu{position:fixed;z-index:91;left:0;right:0;bottom:calc(var(--v9-tabs-height) + env(safe-area-inset-bottom));width:100%;max-width:430px;margin:0 auto;max-height:calc(100vh - var(--v9-tabs-height) - 12px);max-height:calc(100dvh - var(--v9-tabs-height) - env(safe-area-inset-bottom) - 12px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:10px 14px 12px;background:#080f19;border:1px solid #29455e;border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.5);}
+#v16Backdrop[hidden],#v16Menu[hidden]{display:none!important;}
+.v16-menu-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;color:#f4f7fb;font-size:18px;}
+#v16Close{width:auto;min-height:36px;margin:0;padding:5px 12px;border:1px solid #29455e;border-radius:10px;background:#0d1b2b;color:#d7e5f2;font-size:13px;}
+#v16Menu .v9-home-list{margin:0 0 9px;}
+#v16Menu .v9-home-row{min-height:46px;margin:0;gap:10px;}
+#v16Menu .v9-home-row small{text-align:right;font-size:11px;}
+.v16-menu-footer{display:flex;flex-direction:column;gap:5px;text-align:center;color:#9eb0c4;font-size:11px;}
+.v16-menu-footer .footer-note{margin:0;font-size:11px;}
+#v16MenuVersion{font-weight:700;color:#d7e5f2;}
+@keyframes v16Enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+#v16Menu:not([hidden]){animation:v16Enter .15s ease-out;}
+@media(prefers-reduced-motion:reduce){#v16Menu:not([hidden]){animation:none;}}
+@media(max-height:650px){#v16Menu .v9-home-row{min-height:42px;padding-top:5px;padding-bottom:5px;}}
+</style>
+</head>
 <body>
-<div class="preview-banner" role="note"><small data-no-translate id="previewVersion" style="font-weight:700">Version 15 — Dec 31, 2026, 12:04 AM ET</small></div>
+<div class="preview-banner" role="note"><small data-no-translate id="previewVersion" style="font-weight:700">Version 16 — Dec 31, 2026, 7:17 AM ET</small></div>
 <main class="app">
   <div id="header"></div>
   <div id="screen" class="screen"></div>
@@ -3233,7 +3263,7 @@ function resetPhotoForNewImage() {
 }
 
 
-const PREVIEW_VERSION = "Version 15 — Dec 31, 2026, 12:04 AM ET";
+const PREVIEW_VERSION = "Version 16 — Dec 31, 2026, 7:17 AM ET";
 const SAVED_PROTOCOLS_KEY = "amino-medix-guided-preview-v2.saved-protocols";
 let savedProtocols = [];
 let savedStoragePersistent = true;
@@ -6068,7 +6098,7 @@ render=function(resetScroll=false){
  v9DrawTabs();
  guideDrawControls();
  document.querySelectorAll("[data-v9-translated]").forEach(el=>el.removeAttribute("data-v9-translated"));
- document.title="Amino Medix — "+gt("Preview","Vista previa");
+ document.title="Amino Medix";
 };
 const v9Refresh=guideRefreshLanguage;
 guideRefreshLanguage=function(){
@@ -6089,7 +6119,7 @@ guideRefreshLanguage=function(){
  }
  v9DrawTabs();
  document.querySelector(".v9-calc-switch")?.replaceWith((()=>{const t=document.createElement("template");t.innerHTML=v9CalcSwitch();return t.content.firstElementChild;})());
- document.title="Amino Medix — "+gt("Preview","Vista previa");
+ document.title="Amino Medix";
 };
 guideText.home=[
  "This is your Home tab. It shows the doses you recorded for today. Use the tabs at the bottom to open your calendar, add a schedule, use the calculator, or open your profile.",
@@ -10005,6 +10035,227 @@ v9Capture=function(){
  }
  return v15Capture();
 };
+
+
+// Version 16: quiet opening screen and a Home menu for every other section.
+const v16OldHome=v9Home;
+v9Home=function(){
+ const t=document.createElement("template");
+ t.innerHTML=v16OldHome();
+ const root=t.content.firstElementChild;
+ const greeting=root.querySelector(".v9-greeting");
+ const reminder=root.querySelector("#dashboardToday");
+ greeting.querySelector(".v9-home-avatar")?.remove();
+ greeting.querySelectorAll(".v9-greeting-copy > p").forEach(el=>el.remove());
+ reminder.querySelectorAll(".dashboard-label,.dashboard-open").forEach(el=>el.remove());
+ root.replaceChildren(greeting,reminder);
+ root.classList.add("v16-home");
+ return root.outerHTML;
+};
+
+const v16Backdrop=document.createElement("div");
+v16Backdrop.id="v16Backdrop";
+v16Backdrop.hidden=true;
+const v16Menu=document.createElement("nav");
+v16Menu.id="v16Menu";
+v16Menu.hidden=true;
+v16Menu.setAttribute("data-no-translate","");
+document.body.append(v16Backdrop,v16Menu);
+let v16Actions={};
+let v16Origin=null;
+
+function v16SyncMenu(){
+ const open=!v16Menu.hidden;
+ v16Backdrop.hidden=!open;
+ const h=v9Tabs.querySelector('[data-tab="home"]');
+ if(h){
+   h.setAttribute("aria-expanded",String(open));
+   h.setAttribute("aria-controls","v16Menu");
+ }
+}
+function v16CloseMenu(focus=false){
+ if(v16Menu.hidden)return;
+ v16Menu.hidden=true;
+ v16SyncMenu();
+ if(focus)v9Tabs.querySelector('[data-tab="home"]')?.focus({preventScroll:true});
+}
+function v16DrawMenu(){
+ v16Actions={};
+ const t=document.createElement("template");
+ t.innerHTML=
+   '<div class="v9-home-list">'+
+   v9HomeRow('data-v16-tab="add"',"add",gt("Add","Agregar"),gt("Photo or manual entry","Foto o entrada manual"))+
+   v9HomeRow('data-v16-tab="calculator"',"calculator",gt("Calculator","Calculadora"))+
+   v9HomeRow('data-action="v9Saved"',"saved",gt("Saved protocols","Protocolos guardados"))+
+   '</div>';
+ let index=0;
+ const prep=row=>{
+   const key=String(index++);
+   const action=row.cloneNode(true);
+   action.removeAttribute("class");
+   v16Actions[key]=action;
+   for(const name of ["data-tab","data-action","data-v9","data-v16-tab","data-value"])row.removeAttribute(name);
+   row.dataset.v16=key;
+   return row;
+ };
+ const primary=t.content.firstElementChild;
+ Array.from(primary.children).forEach(row=>{
+   const tab=row.dataset.v16Tab;
+   prep(row);
+   row.dataset.v16Item=tab||"saved";
+ });
+
+ const old=document.createElement("template");
+ old.innerHTML=v16OldHome();
+ const rest=document.createElement("div");
+ rest.className="v9-home-list";
+ // Preserve every link from the previous Home screen, including those inside More options.
+ for(const row of old.content.querySelectorAll(".v9-home-row")){
+   const id=row.dataset.action==="start"?"notes":
+     row.dataset.action||row.dataset.v9||row.dataset.tab||"other";
+   prep(row);
+   row.dataset.v16Item=id;
+   rest.appendChild(row);
+ }
+
+ const first=old.content.querySelector(".v9-main-action");
+ if(first){
+   const add=primary.querySelector('[data-v16-item="add"]');
+   if(add)add.querySelector("span").textContent=gt("Add","Agregar");
+ }
+
+ v16Menu.setAttribute("aria-label",gt("Home menu","Menú de inicio"));
+ v16Menu.innerHTML='<div class="v16-menu-head"><strong>'+gt("Home menu","Menú de inicio")+'</strong><button type="button" id="v16Close">'+gt("Close","Cerrar")+'</button></div>';
+ v16Menu.append(primary,rest);
+ const footer=document.createElement("div");
+ footer.className="v16-menu-footer";
+ const disclaimer=old.content.querySelector(".footer-note");
+ if(disclaimer)footer.appendChild(disclaimer);
+ const version=document.createElement("small");
+ version.id="v16MenuVersion";
+ version.textContent=PREVIEW_VERSION;
+ footer.appendChild(version);
+ v16Menu.appendChild(footer);
+}
+function v16OpenMenu(){
+ v16DrawMenu();
+ v16Menu.hidden=false;
+ v16Menu.scrollTop=0;
+ v16SyncMenu();
+}
+
+const v16OldDrawTabs=v9DrawTabs;
+v9DrawTabs=function(){
+ const hadFocus=document.activeElement&&v9Tabs.contains(document.activeElement)?document.activeElement:null;
+ const focusTab=hadFocus?hadFocus.dataset.tab:"";
+ v16OldDrawTabs();
+ v9Tabs.querySelector('[data-tab="add"]')?.remove();
+ v9Tabs.querySelector('[data-tab="calculator"]')?.remove();
+ const active=initialAppSetup?"":v9Active();
+ const homeButton=v9Tabs.querySelector('[data-tab="home"]');
+ if(homeButton&&!initialAppSetup&&(active==="add"||active==="calculator")){
+   homeButton.classList.add("active");
+ }
+ if(homeButton){
+   const label=homeButton.lastElementChild;
+   if(label){
+     const arrow=document.createElement("span");
+     arrow.className="v16-arrow";
+     arrow.setAttribute("aria-hidden","true");
+     arrow.textContent=" ▴";
+     label.appendChild(arrow);
+   }
+ }
+ for(const key of ["home","calories","calendar","profile"]){
+   const el=v9Tabs.querySelector('[data-tab="'+key+'"]');
+   if(el)v9Tabs.appendChild(el);
+ }
+ if(homeButton&&(focusTab==="add"||focusTab==="calculator"))homeButton.focus({preventScroll:true});
+ v16SyncMenu();
+};
+
+let v16LastScreen="";
+const v16OldRender=render;
+render=function(resetScroll=false){
+ const wasOpen=!v16Menu.hidden;
+ v16OldRender(resetScroll);
+ const quiet=current==="home"&&!initialAppSetup;
+ document.body.classList.toggle("v16-quiet-home",quiet);
+ const after=current+"|"+flow;
+ if(wasOpen){
+   if(!quiet)v16CloseMenu();
+   else v16DrawMenu();
+ }
+ v16LastScreen=after;
+ document.title="Amino Medix";
+};
+
+const v16OldRefresh=guideRefreshLanguage;
+guideRefreshLanguage=function(){
+ const result=v16OldRefresh();
+ if(!v16Menu.hidden)v16DrawMenu();
+ document.title="Amino Medix";
+ return result;
+};
+
+window.addEventListener("click",e=>{
+ const target=e.target instanceof Element?e.target:null;
+ if(!target)return;
+ const stop=()=>{e.preventDefault();e.stopImmediatePropagation();};
+ const tab=target.closest("#v9Tabs [data-tab]");
+ if(tab){
+   if(tab.disabled||initialAppSetup)return;
+   if(tab.dataset.tab==="home"){
+     stop();
+     if(!v16Menu.hidden){v16CloseMenu(true);return;}
+     v16Origin=current==="calendar"?selected:null;
+     v9Navigate("home");
+     if(current==="home")v16OpenMenu();
+     return;
+   }
+   v16CloseMenu();
+   return;
+ }
+ const item=target.closest("#v16Menu [data-v16]");
+ if(item){
+   stop();
+   const source=v16Actions[item.dataset.v16];
+   v16CloseMenu();
+   if(!source)return;
+   if(source.dataset.v16Tab){
+     const destination=source.dataset.v16Tab;
+     if(destination==="add"&&v16Origin&&!v9Drafts.add){
+       v9Navigate("add");
+       if(current==="peptide"&&schedule&&!schedule.peptide){
+         schedule.start=v16Origin;
+         render(true);
+       }
+     }else v9Navigate(destination);
+     v16Origin=null;
+     return;
+   }
+   if(current!=="home")v9Navigate("home");
+   const proxy=source.cloneNode(true);
+   proxy.hidden=true;
+   document.getElementById("screen").appendChild(proxy);
+   try{proxy.click();}finally{proxy.remove();}
+   return;
+ }
+ if(target.closest("#v16Close")||target===v16Backdrop){
+   stop();
+   v16CloseMenu(true);
+ }
+},true);
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&!v16Menu.hidden){
+   e.preventDefault();
+   v16CloseMenu(true);
+ }
+});
+guideText.home=[
+ "This is your Home tab. It shows the reminders you recorded for today. Tap Home to open the menu with your other sections. Use the tabs at the bottom to open Calories, Calendar, or Profile.",
+ "Esta es tu pestaña de Inicio. Muestra los recordatorios que registraste para hoy. Toca Inicio para abrir el menú con tus otras secciones. Usa las pestañas inferiores para abrir Calorías, Calendario o Perfil."
+];
 
 render(true);
 </script>
