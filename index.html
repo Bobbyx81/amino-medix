@@ -291,6 +291,13 @@
       <div class="grid" id="dow"></div>
       <div class="grid" id="days"></div>
 
+      <h2 style="margin-top:18px">Your name</h2>
+      <label for="userName">Name for spoken reminders</label>
+      <input id="userName" type="text" placeholder="Bobby" />
+      <div class="row" style="margin-top:8px">
+        <button type="button" id="saveName">Save name</button>
+      </div>
+
       <h2 style="margin-top:18px">Add an entry</h2>
       <label for="entryDate">Date</label>
       <input id="entryDate" type="date" />
@@ -728,6 +735,13 @@
 
 
     let spokenOn = localStorage.getItem("amino-medix-speak") === "yes";
+    document.getElementById("userName").value = localStorage.getItem("amino-medix-name") || "";
+    document.getElementById("saveName").addEventListener("click", function () {
+      const name = document.getElementById("userName").value.trim();
+      if (name) localStorage.setItem("amino-medix-name", name);
+      else localStorage.removeItem("amino-medix-name");
+      document.getElementById("status").textContent = name ? "Name saved. Spoken reminders will use " + name + "." : "Name cleared.";
+    });
 
     function speakText(text) {
       if (!("speechSynthesis" in window)) {
@@ -741,7 +755,10 @@
     }
 
     function reminderPhrase(e) {
-      return "Next dose: " + e.peptide + (e.dose ? ". Recorded dose: " + e.dose : "") + ".";
+      const name = (localStorage.getItem("amino-medix-name") || "").trim();
+      const dose = e.dose ? ". Recorded dose: " + e.dose : "";
+      if (name) return name + ", it's time for " + e.peptide + dose + ".";
+      return "It's time for " + e.peptide + dose + ".";
     }
 
     function nextReminder() {
