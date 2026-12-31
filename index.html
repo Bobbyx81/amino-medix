@@ -307,6 +307,26 @@
       <input id="entryDose" type="text" placeholder="Amount you recorded" />
       <label for="entryNext">Next dose reminder</label>
       <input id="entryNext" type="datetime-local" />
+      <label for="schedulePick">Repeat schedule</label>
+      <select id="schedulePick">
+        <option value="once">One date only</option>
+        <option value="daily">Daily</option>
+        <option value="mwf">Monday, Wednesday, Friday</option>
+        <option value="5on2off">5 days on, 2 days off</option>
+        <option value="custom">Custom days of the week</option>
+      </select>
+      <div id="customDays" class="pills" hidden>
+        <button type="button" data-day="1">Mon</button>
+        <button type="button" data-day="2">Tue</button>
+        <button type="button" data-day="3">Wed</button>
+        <button type="button" data-day="4">Thu</button>
+        <button type="button" data-day="5">Fri</button>
+        <button type="button" data-day="6">Sat</button>
+        <button type="button" data-day="0">Sun</button>
+      </div>
+      <label for="scheduleWeeks">How many weeks to fill</label>
+      <input id="scheduleWeeks" type="number" min="1" max="12" value="4" />
+      <p class="note">A repeat schedule saves the dates from the start date forward, and remembers that routine for the peptide name.</p>
       <p class="note" style="margin-top:10px"><strong>On an iPhone:</strong> save the next dose time, tap Download next-dose calendar file, then open that file and add it to Calendar. Calendar can alert you. A downloaded page cannot turn on its own notifications on an iPhone, and this does not need the App Store.</p>
       <p class="note">Spoken reminders work only while this page is open. Tap Turn on spoken reminders once so the phone allows speech. Speak next reminder reads the next saved reminder out loud.</p>
       <div class="row" style="margin-top:12px">
@@ -616,24 +636,98 @@
       renderReminders();
     }
 
+    const ROUTINE_KEY = "amino-medix-routines-v1";
+    let routines = load(ROUTINE_KEY, {});
+    let customDays = [];
+
+    function addDays(dateStr, days) {
+      const d = parseDate(dateStr);
+      d.setDate(d.getDate() + days);
+      return ymd(d);
+    }
+    function weekday(dateStr) { return parseDate(dateStr).getDay(); }
+
+    function scheduledDates(start, schedule, weeks, days) {
+      const span = Math.max(1, weeks) * 7;
+      const out = [];
+      for (let i = 0; i < span; i++) {
+        const date = addDays(start, i);
+        const wd = weekday(date);
+        let ok = false;
+        if (schedule === "once") ok = i === 0;
+        else if (schedule === "daily") ok = true;
+        else if (schedule === "mwf") ok = wd === 1 || wd === 3 || wd === 5;
+        else if (schedule === "5on2off") ok = (i % 7) < 5;
+        else if (schedule === "custom") ok = days.indexOf(wd) !== -1;
+        if (ok) out.push(date);
+      }
+      return out;
+    }
+
+    function reminderTime() {
+      const next = document.getElementById("entryNext").value;
+      if (next && next.indexOf("T") !== -1) return next.split("T")[1];
+      return "";
+    }
+
+    document.getElementById("schedulePick").addEventListener("change", function () {
+      document.getElementById("customDays").hidden = this.value !== "custom";
+    });
+    document.getElementById("customDays").addEventListener("click", function (event) {
+      const btn = event.target.closest("button");
+      if (!btn) return;
+      const day = Number(btn.dataset.day);
+      if (customDays.indexOf(day) === -1) customDays.push(day);
+      else customDays = customDays.filter(function (d) { return d !== day; });
+      btn.classList.toggle("on", customDays.indexOf(day) !== -1);
+    });
+    document.getElementById("entryPeptide").addEventListener("change", function () {
+      const key = this.value.trim().toLowerCase();
+      const routine = routines[key];
+      if (!routine) return;
+      document.getElementById("schedulePick").value = routine.schedule;
+      document.getElementById("scheduleWeeks").value = String(routine.weeks || 4);
+      customDays = (routine.days || []).slice();
+      document.getElementById("customDays").hidden = routine.schedule !== "custom";
+      document.querySelectorAll("#customDays button").forEach(function (btn) {
+        btn.classList.toggle("on", customDays.indexOf(Number(btn.dataset.day)) !== -1);
+      });
+    });
+
     document.getElementById("addEntry").addEventListener("click", function () {
       const date = document.getElementById("entryDate").value;
       const peptide = document.getElementById("entryPeptide").value.trim();
       const dose = document.getElementById("entryDose").value.trim();
-      const next = document.getElementById("entryNext").value;
+      const schedule = document.getElementById("schedulePick").value;
+      const weeks = Number(document.getElementById("scheduleWeeks").value) || 4;
       if (!date || !peptide) {
         document.getElementById("status").textContent = "Add a date and a peptide name.";
         return;
       }
-      entries.push({ id: String(Date.now()) + Math.random().toString(16).slice(2), date: date, peptide: peptide, dose: dose, next: next, notified: false });
+      if (schedule === "custom" && !customDays.length) {
+        document.getElementById("status").textContent = "Pick at least one day of the week.";
+        return;
+      }
+      const dates = scheduledDates(date, schedule, weeks, customDays);
+      const time = reminderTime();
+      dates.forEach(function (day, index) {
+        const following = dates[index + 1];
+        let next = "";
+        if (following && time) next = following + "T" + time;
+        else if (index === 0 && document.getElementById("entryNext").value && !following) next = document.getElementById("entryNext").value;
+        const exists = entries.some(function (e) { return e.date === day && e.peptide.toLowerCase() === peptide.toLowerCase(); });
+        if (!exists) entries.push({ id: String(Date.now()) + Math.random().toString(16).slice(2) + index, date: day, peptide: peptide, dose: dose, next: next, notified: false });
+      });
+      if (schedule !== "once") {
+        routines[peptide.toLowerCase()] = { schedule: schedule, weeks: weeks, days: customDays.slice() };
+        localStorage.setItem(ROUTINE_KEY, JSON.stringify(routines));
+      }
       saveAll();
       selected = date;
       weekStart = startOfWeek(parseDate(date));
       const parts = date.split("-").map(Number);
       view = new Date(parts[0], parts[1] - 1, 1);
-      document.getElementById("entryPeptide").value = "";
-      document.getElementById("entryDose").value = "";
-      document.getElementById("status").textContent = "Saved on this device.";
+      document.getElementById("status").textContent = "Saved " + dates.length + (dates.length === 1 ? " date" : " dates") + " for " + peptide + ".";
       renderAll();
     });
 
