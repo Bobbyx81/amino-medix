@@ -202,6 +202,13 @@
     }
     .result-line { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #1d4f78; font-weight: 800; letter-spacing: 0.03em; }
     .result-line span { color: #d7dee8; }
+
+    .restart-chip {
+      background: #041820;
+      color: #e8feff;
+      border: 1px solid #7af7ff;
+      box-shadow: 0 0 8px #00e5ff, 0 0 16px #1ec8ff;
+    }
   </style>
 </head>
 <body>
@@ -326,6 +333,8 @@
       </div>
       <label for="scheduleWeeks">How many weeks to run</label>
       <input id="scheduleWeeks" type="number" min="1" value="12" />
+      <label for="weeksOff">Weeks off after this run</label>
+      <input id="weeksOff" type="number" min="0" value="0" placeholder="0" />
       <p class="note" id="endPreview">Set the start date and how many weeks to run. The end date is marked on the calendar.</p>
       <p class="note">A repeat schedule saves the dates from the start date forward, and remembers that routine for the peptide name.</p>
       <p class="note" style="margin-top:10px"><strong>On an iPhone:</strong> save the next dose time, tap Download next-dose calendar file, then open that file and add it to Calendar. Calendar can alert you. A downloaded page cannot turn on its own notifications on an iPhone, and this does not need the App Store.</p>
@@ -513,7 +522,10 @@
       const ends = runs.filter(function (r) { return r.end === date; }).map(function (r) {
         return '<span class="chip" style="background:#f4d27a;color:#1b2421">End · ' + escapeHtml(r.peptide) + "</span>";
       }).join("");
-      return shown + extra + note + ends;
+      const backs = runs.filter(function (r) { return r.restart === date; }).map(function (r) {
+        return '<span class="chip restart-chip">Start back · ' + escapeHtml(r.peptide) + "</span>";
+      }).join("");
+      return shown + extra + note + ends + backs;
     }
 
     function selectDate(date) {
@@ -657,7 +669,11 @@
         box.textContent = "Set the start date and how many weeks to run. The end date is marked on the calendar.";
         return;
       }
-      box.textContent = "This run starts " + start + " and ends " + endDateFor(start, weeks) + ".";
+      const end = endDateFor(start, weeks);
+      const off = Number(document.getElementById("weeksOff").value) || 0;
+      let text = "This run starts " + start + " and ends " + end + ".";
+      if (off > 0) text += " Start back on " + addDays(end, off * 7) + ".";
+      box.textContent = text;
     }
 
     function addDays(dateStr, days) {
@@ -744,14 +760,16 @@
       }
       const end = endDateFor(date, weeks);
       runs = runs.filter(function (r) { return !(r.peptide.toLowerCase() === peptide.toLowerCase() && r.start === date); });
-      runs.push({ peptide: peptide, start: date, end: end, weeks: weeks });
+      const off = Number(document.getElementById("weeksOff").value) || 0;
+      const restart = off > 0 ? addDays(end, off * 7) : "";
+      runs.push({ peptide: peptide, start: date, end: end, weeks: weeks, off: off, restart: restart, schedule: schedule });
       localStorage.setItem(RUN_KEY, JSON.stringify(runs));
       saveAll();
       selected = date;
       weekStart = startOfWeek(parseDate(date));
       const parts = date.split("-").map(Number);
       view = new Date(parts[0], parts[1] - 1, 1);
-      document.getElementById("status").textContent = "Saved " + dates.length + (dates.length === 1 ? " date" : " dates") + " for " + peptide + ". This run ends " + end + ".";
+      document.getElementById("status").textContent = "Saved " + dates.length + (dates.length === 1 ? " date" : " dates") + " for " + peptide + ". This run ends " + end + "." + (restart ? " Start back on " + restart + "." : "");
       updateEndPreview();
       renderAll();
     });
@@ -921,6 +939,7 @@
 
     document.getElementById("entryDate").addEventListener("change", updateEndPreview);
     document.getElementById("scheduleWeeks").addEventListener("input", updateEndPreview);
+    document.getElementById("weeksOff").addEventListener("input", updateEndPreview);
     updateEndPreview();
     calc();
     renderAll();
