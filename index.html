@@ -110,6 +110,7 @@
         0 0 42px rgba(0, 180, 255, 0.85),
         inset 0 0 14px rgba(220, 255, 255, 0.55);
       position: relative;
+      overflow: visible;
       animation: neonPulse 1.8s ease-in-out infinite;
     }
     .week button.next-due .num, .day.next-due .num {
@@ -131,6 +132,28 @@
     @keyframes neonPulse {
       0%, 100% { box-shadow: 0 0 0 2px #7af0ff, 0 0 10px #5cefff, 0 0 22px #1ec8ff, 0 0 36px rgba(0,180,255,0.7), inset 0 0 12px rgba(220,255,255,0.45); }
       50% { box-shadow: 0 0 0 3px #e8feff, 0 0 16px #9ff7ff, 0 0 32px #2ad4ff, 0 0 54px rgba(0,210,255,0.95), inset 0 0 18px rgba(255,255,255,0.7); }
+    }
+    @property --neon-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+    .week button.next-due::before, .day.next-due::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 26px;
+      padding: 3px;
+      background: conic-gradient(from var(--neon-angle), transparent 0deg, transparent 250deg, #ffffff 290deg, #7af7ff 320deg, #00d4ff 345deg, transparent 360deg);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: neonRun 1.6s linear infinite;
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px #7af7ff) drop-shadow(0 0 12px #00c8ff);
+    }
+    @keyframes neonRun {
+      to { --neon-angle: 360deg; }
     }
     .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .dow { text-align: center; font-size: 0.72rem; color: var(--blue); padding: 4px 0; letter-spacing: 0.04em; font-weight: 800; }
